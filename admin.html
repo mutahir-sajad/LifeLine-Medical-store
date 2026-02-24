@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Lifeline Medical Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Admin specific theme override */
+        :root {
+            --primary: #8b5cf6;
+            /* Vibrant Violet */
+            --primary-dark: #7c3aed;
+            --bg-light: #111827;
+            /* Dark Gray Background */
+            --white: #1f2937;
+            /* Darker Gray for Cards */
+            --text-dark: #f9fafb;
+            /* Light text */
+            --text-light: #9ca3af;
+            /* Dimmed text */
+            --border: #374151;
+            /* Dark borders */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Admin specific styles */
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        input {
+            background-color: #374151 !important;
+            /* Lighter gray to stand out on dark card */
+            color: var(--text-dark) !important;
+            border: 1px solid #4b5563 !important;
+        }
+
+        input:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25) !important;
+            background-color: #4b5563 !important;
+        }
+
+        .admin-header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 1rem 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .admin-header .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header .logo {
+            color: var(--white);
+        }
+
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .auth-card h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+            font-size: 0.875rem;
+        }
+
+        .dashboard-container {
+            display: none;
+            /* Hidden until authenticated */
+            padding: 3rem 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .appointments-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .appointment-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .appointment-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .detail-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .detail-value {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .detail-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--white);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            color: var(--text-light);
+        }
+
+        @media (max-width: 768px) {
+            .appointment-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .appointment-actions {
+                width: 100%;
+                margin-top: 1rem;
+            }
+
+            .appointment-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Admin Header -->
+    <header class="admin-header">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">+</span>
+                Lifeline Admin
+            </a>
+            <div class="user-actions" id="userActions" style="display: none;">
+                <button id="logoutBtn" class="btn btn-outline" style="color:white; border-color:white;">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Section -->
+    <main class="auth-container" id="loginSection">
+        <div class="auth-card">
+            <h2>Admin Login</h2>
+            <div id="authError" class="auth-error">Invalid username or password</div>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Dashboard Section -->
+    <main class="dashboard-container" id="dashboardSection">
+        <div class="dashboard-header">
+            <h2>Appointments</h2>
+            <button id="refreshBtn" class="btn btn-secondary compact">↻ Refresh</button>
+        </div>
+
+        <div id="appointmentsList" class="appointments-grid">
+            <!-- Appointments will be rendered here dynamically -->
+        </div>
+    </main>
+
+    <script src="admin.js"></script>
+</body>
+
+</html>
